@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NavPath - Mobile</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .container {
+            padding: 15px;
+            max-width: 100%;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .bus-item {
+            border-left: 4px solid;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: #4ECDC4;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn:active {
+            background: #45B7D1;
+            transform: scale(0.98);
+        }
+        
+        .occupancy-bar {
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            margin: 8px 0;
+            overflow: hidden;
+        }
+        
+        .occupancy-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+        
+        .low-crowd { background: #4CAF50; }
+        .medium-crowd { background: #FFC107; }
+        .high-crowd { background: #F44336; }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        
+        .low { background: #E8F5E8; color: #2E7D32; }
+        .medium { background: #FFF8E1; color: #F57C00; }
+        .high { background: #FFEBEE; color: #C62828; }
+        
+        .bus-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .info-label {
+            color: #666;
+        }
+        
+        .info-value {
+            font-weight: 500;
+        }
+        
+        .recommendation-card {
+            border: 2px solid #4CAF50;
+            background: #f8fff8;
+        }
+        
+        .best-badge {
+            background: #4CAF50;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-left: auto;
+        }
+        
+        .tab-container {
+            display: flex;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            background: white;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .refresh-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 5px;
+        }
+        
+        .team-footer {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            color: #666;
+            font-size: 0.8rem;
+            border-top: 1px solid #eee;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+        }
+        
+        .bus-type {
+            font-size: 0.75rem;
+            color: #666;
+            margin-top: 2px;
+        }
+        
+        .route-info {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚍 NavPath</h1>
+        <p>Smart Bus Tracking System</p>
+    </div>
+    
+    <div class="container">
+        <div class="tab-container">
+            <button class="tab active" onclick="switchTab('tracking')">Live Tracking</button>
+            <button class="tab" onclick="switchTab('recommend')">Find Bus</button>
+            <button class="tab" onclick="switchTab('routes')">Bus Routes</button>
+        </div>
+        
+        <!-- Live Tracking Tab -->
+        <div id="tracking" class="tab-content active">
+            <div class="card">
+                <div class="section-title">
+                    Live Bus Status
+                    <button class="refresh-btn" onclick="refreshData()">↻</button>
+                </div>
+                <div id="busList">
+                    <div class="no-data">Loading bus data...</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Find Bus Tab -->
+        <div id="recommend" class="tab-content">
+            <div class="card">
+                <div class="section-title">Find Best Bus</div>
+                
+                <div class="form-group">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 500;">From:</label>
+                    <select id="startPoint" class="form-control">
+                        <option value="">Select start point</option>
+                        {% for key, location in locations.items() %}
+                        <option value="{{ key }}">{{ location.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 500;">To:</label>
+                    <select id="endPoint" class="form-control">
+                        <option value="">Select end point</option>
+                        {% for key, location in locations.items() %}
+                        <option value="{{ key }}">{{ location.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <button class="btn" onclick="getRecommendation()">
+                    Find Recommended Bus
+                </button>
+            </div>
+            
+            <div id="recommendationResults">
+                <!-- Recommendations will appear here -->
+            </div>
+        </div>
+        
+        <!-- Bus Routes Tab -->
+        <div id="routes" class="tab-content">
+            <div class="card">
+                <div class="section-title">Bus Routes & Info</div>
+                <div id="routesList">
+                    <!-- Routes will be loaded dynamically -->
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="section-title">About NavPath</div>
+                <p style="margin-bottom: 10px; color: #666;">
+                    {{ team_info.description }}
+                </p>
+                <div style="font-size: 0.9rem; color: #666;">
+                    <strong>Team Members:</strong><br>
+                    {{ team_info.team_members|join(', ') }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="team-footer">
+        <strong>NavPath</strong><br>
+        {{ team_info.college }}<br>
+        Team: {{ team_info.team_members|join(', ') }}
+    </div>
+
+    <script>
+        let currentTab = 'tracking';
+        
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.currentTarget.classList.add('active');
+            currentTab = tabName;
+            
+            // Refresh data if on tracking tab
+            if (tabName === 'tracking') {
+                updateBusStatus();
+            } else if (tabName === 'routes') {
+                loadRoutesInfo();
+            }
+        }
+        
+        function updateBusStatus() {
+            fetch('/api/bus_status')
+                .then(response => response.json())
+                .then(buses => {
+                    displayBusList(buses);
+                })
+                .catch(error => {
+                    document.getElementById('busList').innerHTML = 
+                        '<div class="no-data">Failed to load bus data</div>';
+                });
+        }
+        
+        function displayBusList(buses) {
+            const busList = document.getElementById('busList');
+            
+            if (Object.keys(buses).length === 0) {
+                busList.innerHTML = '<div class="no-data">No buses available</div>';
+                return;
+            }
+            
+            let html = '';
+            
+            Object.values(buses).forEach(bus => {
+                const crowdLevel = bus.occupancy_rate < 40 ? 'low' : 
+                                 bus.occupancy_rate < 70 ? 'medium' : 'high';
+                
+                html += `
+                    <div class="bus-item" style="border-left-color: ${bus.color}">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <strong>${bus.name}</strong>
+                                <div class="bus-type">${bus.type} • ${bus.schedule}</div>
+                            </div>
+                            <span class="status-badge ${crowdLevel}">
+                                ${crowdLevel.toUpperCase()}
+                            </span>
+                        </div>
+                        
+                        <div style="color: #666; font-size: 0.9em; margin: 5px 0;">
+                            📍 ${bus.location_name}
+                        </div>
+                        
+                        <div style="font-size: 0.9em;">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Occupancy: ${Math.round(bus.occupancy_rate)}%</span>
+                                <span>${bus.current_passengers}/${bus.capacity}</span>
+                            </div>
+                            <div class="occupancy-bar">
+                                <div class="occupancy-fill ${crowdLevel}-crowd" 
+                                     style="width: ${Math.min(100, bus.occupancy_rate)}%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="bus-info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Next Stop:</span>
+                                <span class="info-value">${bus.next_stop}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Type:</span>
+                                <span class="info-value">${bus.type}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            busList.innerHTML = html;
+        }
+        
+        function loadRoutesInfo() {
+            fetch('/api/buses')
+                .then(response => response.json())
+                .then(buses => {
+                    displayRoutesInfo(buses);
+                })
+                .catch(error => {
+                    document.getElementById('routesList').innerHTML = 
+                        '<div class="no-data">Failed to load routes</div>';
+                });
+        }
+        
+        function displayRoutesInfo(buses) {
+            const routesList = document.getElementById('routesList');
+            let html = '';
+            
+            Object.values(buses).forEach(bus => {
+                html += `
+                    <div class="bus-item" style="border-left-color: ${bus.color}; margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <strong>${bus.name}</strong>
+                                <div class="bus-type">${bus.type} • ${bus.schedule}</div>
+                            </div>
+                            <span class="status-badge ${bus.type === 'Express' ? 'medium' : 'low'}">
+                                ${bus.type}
+                            </span>
+                        </div>
+                        
+                        <div class="route-info">
+                            <strong>Route:</strong><br>
+                `;
+                
+                // Add route stops
+                bus.route.forEach((stop, index) => {
+                    const location = getLocationName(stop);
+                    html += `${index + 1}. ${location}`;
+                    if (index < bus.route.length - 1) {
+                        html += ' →<br>';
+                    }
+                });
+                
+                html += `
+                        </div>
+                        <div style="margin-top: 8px; font-size: 0.85rem;">
+                            <strong>Capacity:</strong> ${bus.capacity} passengers
+                        </div>
+                    </div>
+                `;
+            });
+            
+            routesList.innerHTML = html;
+        }
+        
+        function getLocationName(point) {
+            // This will be handled by the backend data
+            const locationMap = {
+                'KSGD_Central': 'Kasaragod Central',
+                'Bekal_Fort': 'Bekal Fort',
+                'Kanhangad': 'Kanhangad Town',
+                'Nileshwar': 'Nileshwar',
+                'Manjeswar': 'Manjeswar',
+                'Kumbala': 'Kumbala',
+                'Uppala': 'Uppala',
+                'Bedradka': 'Bedradka',
+                'Mulleria': 'Mulleria'
+            };
+            return locationMap[point] || point;
+        }
+        
+        function getRecommendation() {
+            const startPoint = document.getElementById('startPoint').value;
+            const endPoint = document.getElementById('endPoint').value;
+            
+            if (!startPoint || !endPoint) {
+                alert('Please select both start and end points');
+                return;
+            }
+            
+            fetch(`/api/recommend?start=${startPoint}&end=${endPoint}`)
+                .then(response => response.json())
+                .then(recommendations => {
+                    displayMobileRecommendations(recommendations);
+                })
+                .catch(error => {
+                    alert('Error getting recommendations');
+                });
+        }
+        
+        function displayMobileRecommendations(recommendations) {
+            const resultsDiv = document.getElementById('recommendationResults');
+            
+            if (recommendations.length === 0) {
+                resultsDiv.innerHTML = `
+                    <div class="card">
+                        <div class="no-data">No buses found for this route</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '<div class="card"><div class="section-title">Recommended Buses</div>';
+            
+            recommendations.forEach((bus, index) => {
+                const isBest = index === 0;
+                const itemClass = isBest ? 'bus-item recommendation-card' : 'bus-item';
+                
+                html += `
+                    <div class="${itemClass}" style="border-left-color: ${bus.color}">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <strong>${bus.bus_name}</strong>
+                            ${isBest ? '<span class="best-badge">BEST</span>' : ''}
+                        </div>
+                        
+                        <div style="margin-top: 8px;">
+                            <div class="bus-info-grid">
+                                <div class="info-item">
+                                    <span class="info-label">Crowd:</span>
+                                    <span class="info-value" style="color: ${
+                                        bus.crowd_level === 'Low' ? '#4CAF50' : 
+                                        bus.crowd_level === 'Medium' ? '#FFC107' : '#F44336'
+                                    }">${bus.crowd_level}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Occupancy:</span>
+                                    <span class="info-value">${Math.round(bus.occupancy_rate)}%</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Passengers:</span>
+                                    <span class="info-value">${bus.current_passengers}/${bus.capacity}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Est. Time:</span>
+                                    <span class="info-value">${bus.estimated_time} min</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="occupancy-bar">
+                            <div class="occupancy-fill ${bus.crowd_level.toLowerCase()}-crowd" 
+                                 style="width: ${Math.min(100, bus.occupancy_rate)}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            resultsDiv.innerHTML = html;
+        }
+        
+        function refreshData() {
+            if (currentTab === 'tracking') {
+                updateBusStatus();
+            }
+        }
+        
+        // Auto-refresh every 10 seconds
+        setInterval(() => {
+            if (currentTab === 'tracking') {
+                updateBusStatus();
+            }
+        }, 10000);
+        
+        // Initial load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateBusStatus();
+            loadRoutesInfo();
+        });
+    </script>
+</body>
+</html>

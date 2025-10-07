@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kasaragod Bus Tracking System</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .bus-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .bus-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 5px solid;
+        }
+        
+        .bus-card h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .bus-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: between;
+        }
+        
+        .info-label {
+            font-weight: bold;
+            color: #666;
+        }
+        
+        .info-value {
+            margin-left: auto;
+        }
+        
+        .occupancy-bar {
+            height: 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        .occupancy-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+        
+        .low-crowd { background: #4CAF50; }
+        .medium-crowd { background: #FFC107; }
+        .high-crowd { background: #F44336; }
+        
+        .map-container {
+            height: 400px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .map-point {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            border: 2px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .bus-marker {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            border: 3px solid white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: white;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #4ECDC4;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #45B7D1;
+        }
+        
+        .recommendation-section {
+            margin-top: 30px;
+        }
+        
+        .recommendation-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid;
+        }
+        
+        .best-choice {
+            border: 2px solid #4CAF50;
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚍 Kasaragod Smart Bus Tracker</h1>
+            <p>Real-time Bus Tracking & Crowd-based Recommendations</p>
+        </div>
+        
+        <div class="controls">
+            <button class="btn" onclick="startSimulation()">Start Simulation</button>
+            <button class="btn" onclick="refreshData()">Refresh Data</button>
+        </div>
+        
+        <div class="dashboard">
+            <div class="card">
+                <h2>Live Bus Map</h2>
+                <div class="map-container" id="map">
+                    <!-- Map points will be generated by JavaScript -->
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>Route Analytics</h2>
+                <canvas id="analyticsChart" height="200"></canvas>
+            </div>
+        </div>
+        
+        <h2 style="color: white; margin: 20px 0;">Live Bus Status</h2>
+        <div class="bus-grid" id="busGrid">
+            <!-- Bus cards will be populated by JavaScript -->
+        </div>
+        
+        <div class="card recommendation-section">
+            <h2>Bus Recommendation Tool</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0;">
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">Start Point:</label>
+                    <select id="startPoint" class="form-control">
+                        <option value="">Select start point</option>
+                        {% for key, location in locations.items() %}
+                        <option value="{{ key }}">{{ location.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">End Point:</label>
+                    <select id="endPoint" class="form-control">
+                        <option value="">Select end point</option>
+                        {% for key, location in locations.items() %}
+                        <option value="{{ key }}">{{ location.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <button class="btn" onclick="getRecommendation()">Get Best Bus</button>
+            <div id="recommendationResults" style="margin-top: 20px;">
+                <!-- Recommendations will appear here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let analyticsChart;
+        let busMarkers = {};
+        
+        // Initialize the application
+        function init() {
+            updateBusData();
+            setInterval(updateBusData, 5000); // Update every 5 seconds
+            renderMapPoints();
+        }
+        
+        function renderMapPoints() {
+            const map = document.getElementById('map');
+            map.innerHTML = '';
+            
+            // Create location points
+            fetch('/api/locations')
+                .then(response => response.json())
+                .then(locations => {
+                    Object.entries(locations).forEach(([key, location]) => {
+                        const point = document.createElement('div');
+                        point.className = 'map-point';
+                        point.style.left = `${(location.lng - 74.8) * 200 + 50}%`;
+                        point.style.top = `${(12.9 - location.lat) * 200 + 50}%`;
+                        point.style.background = '#667eea';
+                        point.title = location.name;
+                        map.appendChild(point);
+                    });
+                });
+        }
+        
+        function updateBusData() {
+            fetch('/api/bus_status')
+                .then(response => response.json())
+                .then(data => {
+                    updateBusCards(data);
+                    updateMapMarkers(data);
+                    updateAnalyticsChart(data);
+                });
+        }
+        
+        function updateBusCards(buses) {
+            const busGrid = document.getElementById('busGrid');
+            busGrid.innerHTML = '';
+            
+            Object.values(buses).forEach(bus => {
+                const crowdLevel = bus.occupancy_rate < 40 ? 'low-crowd' : 
+                                 bus.occupancy_rate < 70 ? 'medium-crowd' : 'high-crowd';
+                
+                const card = document.createElement('div');
+                card.className = 'bus-card';
+                card.style.borderLeftColor = bus.color;
+                
+                card.innerHTML = `
+                    <h3>${bus.name}</h3>
+                    <div style="color: #666; font-size: 0.9em;">Currently at: ${bus.location_name}</div>
+                    <div style="margin-top: 15px;">
+                        <div style="display: flex; justify-content: between;">
+                            <span class="info-label">Occupancy:</span>
+                            <span class="info-value">${Math.round(bus.occupancy_rate)}%</span>
+                        </div>
+                        <div class="occupancy-bar">
+                            <div class="occupancy-fill ${crowdLevel}" 
+                                 style="width: ${Math.min(100, bus.occupancy_rate)}%"></div>
+                        </div>
+                    </div>
+                    <div class="bus-info">
+                        <div class="info-item">
+                            <span class="info-label">Passengers:</span>
+                            <span class="info-value">${bus.current_passengers}/${bus.capacity}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Next Stop:</span>
+                            <span class="info-value">${bus.next_stop}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Crowd Level:</span>
+                            <span class="info-value" style="color: ${
+                                bus.occupancy_rate < 40 ? '#4CAF50' : 
+                                bus.occupancy_rate < 70 ? '#FFC107' : '#F44336'
+                            }">${bus.occupancy_rate < 40 ? 'Low' : 
+                                bus.occupancy_rate < 70 ? 'Medium' : 'High'}</span>
+                        </div>
+                    </div>
+                `;
+                
+                busGrid.appendChild(card);
+            });
+        }
+        
+        function updateMapMarkers(buses) {
+            const map = document.getElementById('map');
+            
+            // Remove old bus markers
+            Object.keys(busMarkers).forEach(key => {
+                if (busMarkers[key]) {
+                    busMarkers[key].remove();
+                }
+            });
+            
+            busMarkers = {};
+            
+            // Add new bus markers
+            Object.entries(buses).forEach(([busId, bus]) => {
+                const marker = document.createElement('div');
+                marker.className = 'bus-marker';
+                marker.style.background = bus.color;
+                marker.style.left = `${(bus.current_location.lng - 74.8) * 200 + 50}%`;
+                marker.style.top = `${(12.9 - bus.current_location.lat) * 200 + 50}%`;
+                marker.title = `${bus.name} - ${bus.location_name}`;
+                marker.textContent = busId.split('_')[1];
+                
+                map.appendChild(marker);
+                busMarkers[busId] = marker;
+            });
+        }
+        
+        function updateAnalyticsChart(buses) {
+            const ctx = document.getElementById('analyticsChart').getContext('2d');
+            
+            if (analyticsChart) {
+                analyticsChart.destroy();
+            }
+            
+            const busNames = Object.values(buses).map(bus => bus.name);
+            const occupancyRates = Object.values(buses).map(bus => Math.round(bus.occupancy_rate));
+            const colors = Object.values(buses).map(bus => bus.color);
+            
+            analyticsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: busNames,
+                    datasets: [{
+                        label: 'Occupancy Rate (%)',
+                        data: occupancyRates,
+                        backgroundColor: colors,
+                        borderColor: colors.map(color => color.replace('0.2', '1')),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'Occupancy Rate (%)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function getRecommendation() {
+            const startPoint = document.getElementById('startPoint').value;
+            const endPoint = document.getElementById('endPoint').value;
+            
+            if (!startPoint || !endPoint) {
+                alert('Please select both start and end points');
+                return;
+            }
+            
+            fetch(`/api/recommend?start=${startPoint}&end=${endPoint}`)
+                .then(response => response.json())
+                .then(recommendations => {
+                    displayRecommendations(recommendations);
+                });
+        }
+        
+        function displayRecommendations(recommendations) {
+            const resultsDiv = document.getElementById('recommendationResults');
+            
+            if (recommendations.length === 0) {
+                resultsDiv.innerHTML = '<p style="color: #666; text-align: center;">No buses found for this route.</p>';
+                return;
+            }
+            
+            let html = '<h3>Recommended Buses (Least Crowded First):</h3>';
+            
+            recommendations.forEach((bus, index) => {
+                const isBest = index === 0;
+                const cardClass = isBest ? 'recommendation-card best-choice' : 'recommendation-card';
+                
+                html += `
+                    <div class="${cardClass}" style="border-left-color: ${bus.color}">
+                        <div style="display: flex; justify-content: between; align-items: center;">
+                            <h4 style="margin: 0;">${bus.bus_name}</h4>
+                            ${isBest ? '<span style="background: #4CAF50; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8em;">BEST CHOICE</span>' : ''}
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                <div>
+                                    <strong>Crowd Level:</strong> 
+                                    <span style="color: ${
+                                        bus.crowd_level === 'Low' ? '#4CAF50' : 
+                                        bus.crowd_level === 'Medium' ? '#FFC107' : '#F44336'
+                                    }">${bus.crowd_level}</span>
+                                </div>
+                                <div><strong>Occupancy:</strong> ${Math.round(bus.occupancy_rate)}%</div>
+                                <div><strong>Passengers:</strong> ${bus.current_passengers}/${bus.capacity}</div>
+                                <div><strong>Est. Time:</strong> ${bus.estimated_time} min</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            resultsDiv.innerHTML = html;
+        }
+        
+        function startSimulation() {
+            fetch('/api/start_simulation')
+                .then(() => alert('Simulation started!'));
+        }
+        
+        function refreshData() {
+            updateBusData();
+        }
+        
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
